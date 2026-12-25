@@ -1,62 +1,33 @@
-# -*- coding: utf-8 -*-
-"""
-Created on Tue Apr  6 14:08:44 2021
-@author: Senthil
-
-Updated on Tue Jan  21 13:17:44 2021
-@author: kaustuv Kunal
-
-"""
-
-
-
-import flask
 import pickle
+from pathlib import Path
+
 import pandas as pd
+import streamlit as st
 
-my_model=pickle.load(open('full_pipeline','rb'))
+MODEL_PATH = Path(__file__).parent / "full_pipeline"
 
-# Initialise the Flask app
-app = flask.Flask(__name__, template_folder='templates')
 
-# Set up the main route
-@app.route('/', methods=['GET', 'POST'])
-def main():
-    if flask.request.method == 'GET':
-        # Just render the initial form, to get input
-        return(flask.render_template('main.html'))
-    
-    if flask.request.method == 'POST':
-        # Extract the input
-        Married = flask.request.form['Married']
-        Education = flask.request.form['Education']
-        ApplicantIncome = flask.request.form['ApplicantIncome']
-        LoanAmount = flask.request.form['LoanAmount']
-        Credit_History = flask.request.form['Credit_History']
+@st.cache_resource
+def load_model():
+    with open(MODEL_PATH, "rb") as f:
+        return pickle.load(f)
 
-        # Make DataFrame for model
-        test = pd.DataFrame([[Married,Education,float(ApplicantIncome),float(LoanAmount),float(Credit_History)]],
-                                       columns=['Married','Education','ApplicantIncome','LoanAmount','Credit_History'],
-                                       
-                                       index=['input'])
 
-        # Get the model's prediction
+model = load_model()
 
-        prediction=my_model.predict(test)[0]
-        
-        
-        #prediction = model.predict(input_variables)[0]
-    
-        # Render the form again, but add in the prediction and remind user
-        # of the values they input before
-        return flask.render_template('main.html',
-                                     original_input={'Married':Married,
-                                                     'Education':Education,
-                                                     'ApplicantIncome':ApplicantIncome,
-                                                     'LoanAmount':LoanAmount,
-                                                     'Credit_History':Credit_History},
-                                     result=prediction,
-                                     )
+st.title("Happy new year 2027")
 
-if __name__ == '__main__':
-    app.run()
+married = st.selectbox("Married", ["Yes", "No"])
+education = st.selectbox("Education", ["Graduate", "Not Graduate", "HSC"])
+applicant_income = st.number_input("Applicant Income", min_value=0.0, value=5000.0, step=100.0)
+loan_amount = st.number_input("Loan Amount", min_value=0.0, value=128.0, step=1.0)
+credit_history = st.selectbox("Credit History", [1.0, 0.0])
+
+if st.button("Predict sample"):
+    test = pd.DataFrame(
+        [[married, education, applicant_income, loan_amount, credit_history]],
+        columns=["Married", "Education", "ApplicantIncome", "LoanAmount", "Credit_History"],
+        index=["input"],
+    )
+    prediction = model.predict(test)[0]
+    st.success(f"Predicted loan status score: {prediction:.3f}")
