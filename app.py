@@ -14,10 +14,6 @@ def load_model():
     with open(MODEL_PATH, "rb") as f:
         return pickle.load(f)
 
-
-model = load_model()
-
-
 st.title("Happy new year 2027!")
 
 Name = st.text_input("Can I have your sweet name below !")
