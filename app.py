@@ -4,16 +4,11 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-MODEL_PATH = Path(__file__).parent / "full_pipeline"
+
 
 
 @st.cache_resource
-def load_model():
-    with open(MODEL_PATH, "rb") as f:
-        return pickle.load(f)
 
-
-model = load_model()
 
 st.title("Happy new year 2027!")
 
