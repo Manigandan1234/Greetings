@@ -15,19 +15,11 @@ def load_model():
 
 model = load_model()
 
-st.title("Happy new year 2027")
+st.title("Happy new year 2027!")
 
-married = st.selectbox("Married", ["Yes", "No"])
-education = st.selectbox("Education", ["Graduate", "Not Graduate", "HSC"])
-applicant_income = st.number_input("Applicant Income", min_value=0.0, value=5000.0, step=100.0)
-loan_amount = st.number_input("Loan Amount", min_value=0.0, value=128.0, step=1.0)
-credit_history = st.selectbox("Credit History", [1.0, 0.0])
+Name = st.text_input("Can I have your sweet name below !")
 
-if st.button("Predict sample"):
-    test = pd.DataFrame(
-        [[married, education, applicant_income, loan_amount, credit_history]],
-        columns=["Married", "Education", "ApplicantIncome", "LoanAmount", "Credit_History"],
-        index=["input"],
-    )
-    prediction = model.predict(test)[0]
-    st.success(f"Predicted loan status score: {prediction:.3f}")
+
+if st.button("Wish me"):
+    test = "wish you a very happy new year 2027 "+Name+"\n\n On this special day I would like you remember you and your thoughts with complete gratitude and love";
+    st.success(test)
